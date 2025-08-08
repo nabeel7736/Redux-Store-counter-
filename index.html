@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Redux Counter</title>
+  <style>
+    body { font-family: sans-serif; display: grid; place-content: center; height: 100vh; text-align: center;background-color: antiquewhite; }
+    #counter { font-size: 4rem; margin: 1rem; }
+    button { font-size: 1.5rem; padding: 0.5rem 1rem; margin: 0 0.5rem; }
+  </style>
+</head>
+<body>
+
+<h1>Redux Counter</h1>
+<h2 id="counter">0</h2>
+<button id="inc">+</button>
+<button id="dec">-</button>
+
+<script>
+  // Simple createStore
+  const createStore = (reducer) => {
+    let state, listeners = [];
+    const getState = () => state;
+    const dispatch = (action) => { state = reducer(state, action); listeners.forEach(l => l()); };
+    const subscribe = (l) => (listeners.push(l), () => listeners = listeners.filter(x => x !== l));
+    dispatch({}); // init
+    return { getState, dispatch, subscribe };
+  };
+
+  // Reducer
+  const reducer = (state = { count: 0 }, action) => {
+    switch (action.type) {
+      case "INC": return { count: state.count + 1 };
+      case "DEC": return { count: state.count - 1 };
+      default: return state;
+    }
+  };
+
+  // Store
+  const store = createStore(reducer);
+
+  // Render
+  const counter = document.getElementById("counter");
+  store.subscribe(() => counter.textContent = store.getState().count);
+  
+  // Events
+  document.getElementById("inc").onclick = () => store.dispatch({ type: "INC" });
+  document.getElementById("dec").onclick = () => store.dispatch({ type: "DEC" });
+
+  // Initial display
+  counter.textContent = store.getState().count;
+</script>
+
+</body>
+</html>
